@@ -1,2 +1,13 @@
-import {useId} from 'react';
-export default function Mascot({size=60,thinking=false}:{size?:number,thinking?:boolean}){const id=useId().replace(/:/g,'');return <svg width={size} height={size} viewBox="0 0 120 120" fill="none" aria-label="자몽 캐릭터" className={'mascot '+(thinking?'thinking':'')}><defs><linearGradient id={id} x1="30" y1="8" x2="90" y2="111" gradientUnits="userSpaceOnUse"><stop stopColor="#ff55bc"/><stop offset=".48" stopColor="#fb2199"/><stop offset="1" stopColor="#dd0781"/></linearGradient><radialGradient id={id+'s'} cx=".2" cy=".1" r="1"><stop stopColor="white" stopOpacity=".35"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient></defs><path d="M60 23C77 18 88 10 101 22C114 35 102 48 99 60C103 72 113 87 100 99C88 111 73 100 60 98C46 101 32 111 20 99C8 87 20 73 22 60C19 47 8 34 20 22C32 10 44 18 60 23Z" fill={`url(#${id})`}/><path d="M60 23C77 18 88 10 101 22C114 35 102 48 99 60C103 72 113 87 100 99C88 111 73 100 60 98C46 101 32 111 20 99C8 87 20 73 22 60C19 47 8 34 20 22C32 10 44 18 60 23Z" fill={`url(#${id}s)`}/><ellipse cx="46" cy="59" rx="5" ry="11" fill="#242025"/><ellipse cx="74" cy="59" rx="5" ry="11" fill="#242025"/><ellipse cx="47" cy="54" rx="1.5" ry="2.4" fill="white"/><ellipse cx="75" cy="54" rx="1.5" ry="2.4" fill="white"/></svg>}
+// 자몽 캐릭터. 기본은 얼굴(아바타용), variant="full"은 전신(첫 화면용).
+const FACE = '/mascot/jamong-face.webp';
+const FACE_2X = '/mascot/jamong-face@2x.webp';
+const BODY = '/mascot/jamong-body.webp';
+const BODY_RATIO = 1027 / 1263; // 전신 이미지 가로/세로
+
+export default function Mascot({size = 60, thinking = false, variant = 'face'}: {size?: number; thinking?: boolean; variant?: 'face' | 'full'}) {
+  const className = 'mascot mascot-' + variant + (thinking ? ' thinking' : '');
+  if (variant === 'full') {
+    return <img src={BODY} width={Math.round(size * BODY_RATIO)} height={size} alt="자몽 캐릭터" className={className} draggable={false}/>;
+  }
+  return <img src={size > 128 ? FACE_2X : FACE} srcSet={`${FACE} 1x, ${FACE_2X} 2x`} width={size} height={size} alt="자몽 캐릭터" className={className} draggable={false}/>;
+}
