@@ -1,0 +1,1 @@
+{"name":"jamong-connector-server","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24.0.0"},"scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs"},"dependencies":{"imapflow":"2.12.2","nodemailer":"10.6.6"}}

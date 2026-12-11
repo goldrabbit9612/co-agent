@@ -1,0 +1,27 @@
+import { createServer } from 'node:http';
+import { ImapFlow } from 'imapflow';
+import { executeMailOperation } from './core.mjs';
+import { createBridgeHandler } from './http.mjs';
+import { createConnectorHandler } from './connector-http.mjs';
+import { ConnectorVault } from './vault.mjs';
+import { ConnectorService } from './connector.mjs';
+import { createAdapterRegistry } from './adapters.mjs';
+import { verifyNaverSmtp } from './smtp.mjs';
+const port = Number(process.env.PORT || 8080);
+if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT.');
+process.umask(0o077);
+const vault = new ConnectorVault({ dataDir: process.env.DATA_DIR || '/data', key: process.env.CONNECTOR_VAULT_KEY });
+const service = new ConnectorService({ vault, adapters: createAdapterRegistry({ verifySmtp: verifyNaverSmtp }) });
+const legacy = createBridgeHandler({ key: process.env.BRIDGE_KEY, execute: (operation, credentials) => executeMailOperation(operation, credentials, { createClient: options => new ImapFlow(options) }) });
+const connector = createConnectorHandler({ key: process.env.BRIDGE_KEY, service });
+const server = createServer((req, res) => req.url?.startsWith('/v1/') || req.url === '/healthz' ? connector(req, res) : legacy(req, res));
+server.requestTimeout = 30000; server.headersTimeout = 10000; server.keepAliveTimeout = 5000; server.maxHeadersCount = 30;
+const stopScheduler = service.startScheduler();
+server.listen(port, '0.0.0.0', () => console.log(`Jamong connector listening on port ${port}.`));
+let shuttingDown = false;
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
+  if (shuttingDown) return; shuttingDown = true; stopScheduler();
+  server.close(() => { if (!service.active) { vault.close(); process.exit(0); } });
+  const wait = setInterval(() => { if (!service.active) { clearInterval(wait); vault.close(); process.exit(0); } }, 100);
+  setTimeout(() => process.exit(1), 25000).unref();
+});

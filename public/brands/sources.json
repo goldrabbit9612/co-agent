@@ -1,0 +1,424 @@
+{
+  "retrieved": "2026-12-12",
+  "assets": [
+    {
+      "path": "naver.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/naver.svg",
+      "originalSource": "https://developers.naver.com/docs/login/bi/bi.md",
+      "guidelines": "https://developers.naver.com/docs/login/bi/bi.md",
+      "license": null,
+      "color": "#03C75A"
+    },
+    {
+      "path": "kakaotalk.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/kakaotalk.svg",
+      "originalSource": "https://commons.wikimedia.org/wiki/File:KakaoTalk_logo.svg",
+      "guidelines": null,
+      "license": null,
+      "color": "#FFCD00"
+    },
+    {
+      "path": "kakao.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/kakao.svg",
+      "originalSource": "https://www.kakaocorp.com/kakao/introduce/ci",
+      "guidelines": null,
+      "license": null,
+      "color": "#FFCD00"
+    },
+    {
+      "path": "google.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/google.svg",
+      "originalSource": "https://partnermarketinghub.withgoogle.com",
+      "guidelines": "https://about.google/brand-resource-center/brand-elements/",
+      "license": null,
+      "color": "#4285F4"
+    },
+    {
+      "path": "gmail.svg",
+      "upstreamUrl": "https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg",
+      "originalSource": "https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg",
+      "license": "Official Google product asset; applicable trademarks and brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "googledrive.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/googledrive.svg",
+      "originalSource": "https://developers.google.com/drive/web/branding",
+      "guidelines": null,
+      "license": null,
+      "color": "#4285F4"
+    },
+    {
+      "path": "googlecalendar.svg",
+      "upstreamUrl": "https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v8/192px.svg",
+      "originalSource": "https://fonts.gstatic.com/s/i/productlogos/calendar_2020q4/v8/192px.svg",
+      "license": "Official Google product asset; applicable trademarks and brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "googledocs.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/googledocs.svg",
+      "originalSource": "https://www.google.com/docs/about",
+      "guidelines": null,
+      "license": null,
+      "color": "#4285F4"
+    },
+    {
+      "path": "googlesheets.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/googlesheets.svg",
+      "originalSource": "https://sheets.google.com",
+      "guidelines": null,
+      "license": null,
+      "color": "#34A853"
+    },
+    {
+      "path": "youtube.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/youtube.svg",
+      "originalSource": "https://www.youtube.com/howyoutubeworks/resources/brand-resources/#logos-icons-and-colors",
+      "guidelines": "https://www.youtube.com/howyoutubeworks/resources/brand-resources/#logos-icons-and-colors",
+      "license": null,
+      "color": "#FF0000"
+    },
+    {
+      "path": "github.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/github.svg",
+      "originalSource": "https://github.com/logos",
+      "guidelines": "https://github.com/logos",
+      "license": null,
+      "color": "#181717"
+    },
+    {
+      "path": "notion.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/notion.svg",
+      "originalSource": "https://www.notion.so",
+      "guidelines": null,
+      "license": null,
+      "color": "#000000"
+    },
+    {
+      "path": "dropbox.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/dropbox.svg",
+      "originalSource": "https://www.dropbox.com/branding",
+      "guidelines": null,
+      "license": null,
+      "color": "#0061FF"
+    },
+    {
+      "path": "zoom.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/zoom.svg",
+      "originalSource": "https://brand.zoom.us/media-library/",
+      "guidelines": "https://brand.zoom.us/usage-legal/",
+      "license": null,
+      "color": "#0B5CFF"
+    },
+    {
+      "path": "figma.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/figma.svg",
+      "originalSource": "https://www.figma.com/using-the-figma-brand/",
+      "guidelines": "https://www.figma.com/using-the-figma-brand/",
+      "license": null,
+      "color": "#F24E1E"
+    },
+    {
+      "path": "trello.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/trello.svg",
+      "originalSource": "https://atlassian.design/resources/logo-library",
+      "guidelines": "https://atlassian.design/foundations/logos",
+      "license": null,
+      "color": "#0052CC"
+    },
+    {
+      "path": "jira.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/jira.svg",
+      "originalSource": "https://atlassian.design/resources/logo-library",
+      "guidelines": "https://atlassian.design/foundations/logos/",
+      "license": null,
+      "color": "#0052CC"
+    },
+    {
+      "path": "asana.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/asana.svg",
+      "originalSource": "https://asana.com/brand",
+      "guidelines": "https://asana.com/brand",
+      "license": null,
+      "color": "#F06A6A"
+    },
+    {
+      "path": "linear.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/linear.svg",
+      "originalSource": "https://linear.app",
+      "guidelines": null,
+      "license": null,
+      "color": "#5E6AD2"
+    },
+    {
+      "path": "airtable.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/airtable.svg",
+      "originalSource": "https://airtable.com/newsroom",
+      "guidelines": null,
+      "license": null,
+      "color": "#18BFFF"
+    },
+    {
+      "path": "discord.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/discord.svg",
+      "originalSource": "https://discord.com/branding",
+      "guidelines": "https://discord.com/branding",
+      "license": null,
+      "color": "#5865F2"
+    },
+    {
+      "path": "telegram.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/telegram.svg",
+      "originalSource": "https://telegram.org/tour/screenshots",
+      "guidelines": null,
+      "license": null,
+      "color": "#26A5E4"
+    },
+    {
+      "path": "instagram.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/instagram.svg",
+      "originalSource": "https://about.meta.com/brand/resources/instagram",
+      "guidelines": "https://about.meta.com/brand/resources/instagram",
+      "license": null,
+      "color": "#FF0069"
+    },
+    {
+      "path": "facebook.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/facebook.svg",
+      "originalSource": "https://about.meta.com/brand/resources/facebook/logo",
+      "guidelines": "https://about.meta.com/brand/resources/facebook/logo",
+      "license": null,
+      "color": "#0866FF"
+    },
+    {
+      "path": "zapier.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/zapier.svg",
+      "originalSource": "https://www.figma.com/file/NQFxTCE5pGR3dHZt0DkOyy/Zapier-Brand-Guidelines-%5BExternal%5D?type=design&node-id=101-9701&mode=design",
+      "guidelines": "https://www.figma.com/file/NQFxTCE5pGR3dHZt0DkOyy/Zapier-Brand-Guidelines-%5BExternal%5D?type=design&node-id=101-9701&mode=design",
+      "license": null,
+      "color": "#FF4F00"
+    },
+    {
+      "path": "hubspot.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/hubspot.svg",
+      "originalSource": "https://www.hubspot.com/style-guide",
+      "guidelines": "https://www.hubspot.com/style-guide",
+      "license": null,
+      "color": "#FF7A59"
+    },
+    {
+      "path": "stripe.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/stripe.svg",
+      "originalSource": "https://stripe.com/newsroom/information",
+      "guidelines": null,
+      "license": null,
+      "color": "#635BFF"
+    },
+    {
+      "path": "paypal.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/paypal.svg",
+      "originalSource": "https://www.paypal.com/us",
+      "guidelines": "https://newsroom.paypal-corp.com/media-resources",
+      "license": null,
+      "color": "#002991"
+    },
+    {
+      "path": "shopify.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/shopify.svg",
+      "originalSource": "https://www.shopify.com/brand-assets",
+      "guidelines": "https://www.shopify.com/brand-assets",
+      "license": null,
+      "color": "#7AB55C"
+    },
+    {
+      "path": "wordpress.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/wordpress.svg",
+      "originalSource": "https://wordpress.org/about/logos",
+      "guidelines": "https://wordpressfoundation.org/trademark-policy",
+      "license": null,
+      "color": "#21759B"
+    },
+    {
+      "path": "confluence.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/confluence.svg",
+      "originalSource": "https://www.atlassian.com/company/news/press-kit",
+      "guidelines": null,
+      "license": null,
+      "color": "#172B4D"
+    },
+    {
+      "path": "clickup.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/clickup.svg",
+      "originalSource": "https://clickup.com/brand",
+      "guidelines": null,
+      "license": null,
+      "color": "#7B68EE"
+    },
+    {
+      "path": "box.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/box.svg",
+      "originalSource": "https://www.box.com/en-gb/about-us/press",
+      "guidelines": "https://www.box.com/en-gb/about-us/press",
+      "license": null,
+      "color": "#0061D5"
+    },
+    {
+      "path": "claude.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/claude.svg",
+      "originalSource": "https://claude.ai",
+      "guidelines": null,
+      "license": null,
+      "color": "#D97757"
+    },
+    {
+      "path": "googlegemini.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/googlegemini.svg",
+      "originalSource": "https://gemini.google.com",
+      "guidelines": null,
+      "license": null,
+      "color": "#8E75B2"
+    },
+    {
+      "path": "perplexity.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/perplexity.svg",
+      "originalSource": "https://www.perplexity.ai",
+      "guidelines": null,
+      "license": null,
+      "color": "#1FB8CD"
+    },
+    {
+      "path": "make.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/make.svg",
+      "originalSource": "https://www.make.com/en/press",
+      "guidelines": "https://www.make.com/en/press",
+      "license": null,
+      "color": "#6D00CC"
+    },
+    {
+      "path": "n8n.svg",
+      "package": "simple-icons@16.40.0",
+      "packageUrl": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.40.0.tgz",
+      "upstreamUrl": "https://github.com/simple-icons/simple-icons/blob/16.40.0/icons/n8n.svg",
+      "originalSource": "https://guidelines.n8n.design/logo",
+      "guidelines": "https://guidelines.n8n.design",
+      "license": null,
+      "color": "#FF91AC"
+    },
+    {
+      "path": "slack.png",
+      "upstreamUrl": "https://a.slack-edge.com/80588/marketing/img/meta/slack_hash_256.png",
+      "originalSource": "https://slack.com/media-kit",
+      "license": "Vendor asset; trademarks and applicable brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "outlook.svg",
+      "upstreamUrl": "https://res.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/outlook_48x1.svg",
+      "originalSource": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "license": "Vendor asset; trademarks and applicable brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "teams.svg",
+      "upstreamUrl": "https://res.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/teams_48x1.svg",
+      "originalSource": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "license": "Vendor asset; trademarks and applicable brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "excel.svg",
+      "upstreamUrl": "https://res.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/excel_48x1.svg",
+      "originalSource": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "license": "Vendor asset; trademarks and applicable brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "onedrive.svg",
+      "upstreamUrl": "https://res.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/onedrive_48x1.svg",
+      "originalSource": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "license": "Vendor asset; trademarks and applicable brand guidelines retained. Not asserted CC0.",
+      "modified": false
+    },
+    {
+      "path": "openai.svg",
+      "upstreamUrl": "https://cdn.openai.com/brand/openai-logos.zip",
+      "archiveMember": "OpenAI-logos/SVGs/OAI_OpenAI-Blossom_Black.svg",
+      "originalSource": "https://openai.com/brand/",
+      "guidelines": "https://openai.com/brand/",
+      "license": "OpenAI brand asset; OpenAI owns the mark. Use subject to OpenAI brand guidelines and Marks usage terms. Not asserted CC0.",
+      "modified": false,
+      "sha256": "75c1e9fffa5e8c437bec1d67197a73992bca45d166c6ff23215185dea8fae92a"
+    }
+  ]
+}
