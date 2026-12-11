@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planResearch} from '../lib/research-intent.ts';
 
-test('practicum asks at most one useful question then searches with known conditions',()=>{
+test('practicum searches immediately with known region, then applies a schedule refinement',()=>{
  const first=planResearch('의정부 살고 있는데 사회복지 실습처 구해줘. 세미나는 1월 10일 시작이야.');
- assert.equal(first.action,'clarify');assert.equal(first.state?.awaiting,'schedule');assert.match(first.question!,/평일.*주말/);
+ assert.equal(first.action,'search');assert.equal(first.state?.awaiting,null);assert.equal(first.question,undefined);
  const second=planResearch('평일실습으로',{state:first.state});
  assert.equal(second.action,'search');assert.match(second.query!,/의정부/);assert.match(second.query!,/평일/);assert.match(second.query!,/세미나 시작/);assert.match(second.query!,/현장실습 시작일 미확정/);assert.equal(second.question,undefined);
 });
@@ -95,4 +95,17 @@ test('public region refinements replace the original location in the query',()=>
  const initial=planResearch('서울 맛집 찾아줘');
  const next=planResearch('부산으로',{state:initial.state});
  assert.equal(next.action,'search');assert.match(next.query!,/부산/);assert.match(next.query!,/맛집/);assert.ok(!next.query!.includes('서울'));
+});
+
+test('public Naver cafe refinement and connection correction retain the original practicum',()=>{
+ const initial=planResearch('인천서구 실습처좀 찾아줘');
+ assert.equal(initial.action,'search');
+ const next=planResearch('네이버 맘카페 전부 찾아주라',{state:initial.state});
+ assert.equal(next.action,'search');assert.match(next.query!,/인천서구/);assert.match(next.query!,/실습/);assert.match(next.query!,/네이버 맘카페/);
+ const corrected=planResearch('네이버 계정 연결없이 찾는게 맞을텐데',{messages:[
+  {role:'user',content:'인천서구 실습처좀 찾아줘'},{role:'assistant',content:'평일도 가능하세요?'},
+  {role:'user',content:'네이버 맘카페 전부 찾아주라'},{role:'assistant',content:'네이버 연결이 필요해요.'}
+ ]});
+ assert.equal(corrected.action,'search');assert.match(corrected.query!,/인천서구.*실습.*네이버 맘카페/);
+ assert.equal(planResearch('가입한 네이버 맘카페 비공개 게시글 검색해줘').action,'none');
 });

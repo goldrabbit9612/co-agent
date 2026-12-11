@@ -32,16 +32,16 @@ test('one practicum clarification then native research with grounded sources; re
  try{
   globalThis.fetch=mockProvider(body=>{posted.push(body);assert.ok(isSearch(body),'The follow-up must invoke native web research, not an advice-only generation.');return groundedResponse();});
   await connect(env);
-  const first=await chat(env,'의정부에 살고 있고 사회복지 실습 세미나가 1월 10일 시작이야. 실습처 구해줘.','practicum-question');
+  const first=await chat(env,'사회복지 실습 세미나가 1월 10일 시작이야. 실습처 구해줘.','practicum-question');
   assert.equal(posted.length,0,'The clarification must not need a paid classifier or answer call.');
-  assert.match(first.conversation.messages.at(-1).content,/평일.*주말|주말.*평일/);
-  const next=await chat(env,'평일실습으로','practicum-answer',first.conversation.id);
+  assert.match(first.conversation.messages.at(-1).content,/어느 지역/);
+  const next=await chat(env,'의정부 평일실습으로','practicum-answer',first.conversation.id);
   assert.equal(posted.length,1);assert.deepEqual(next.conversation.messages.at(-1).sources,[source]);
   assert.match(next.conversation.messages.at(-1).content,/테스트 기관/);
   assert.doesNotMatch(next.conversation.messages.at(-1).content,/기간.*정해져|시작일.*인가요/);
   assert.match(JSON.stringify(posted[0]),/의정부/);assert.match(JSON.stringify(posted[0]),/평일/);
   assert.equal(next.usage.inputTokens,180);assert.equal(next.usage.outputTokens,70);
-  const replay=await chat(env,'평일실습으로','practicum-answer',first.conversation.id);
+  const replay=await chat(env,'의정부 평일실습으로','practicum-answer',first.conversation.id);
   assert.deepEqual(replay,next);assert.equal(posted.length,1);
   const date=await chat(env,'2월 10일부터 가능해','practicum-date',first.conversation.id);
   assert.equal(posted.length,2);assert.match(JSON.stringify(posted[1]),/2월\s*10일/);assert.deepEqual(date.conversation.messages.at(-1).sources,[source]);
@@ -153,5 +153,20 @@ test('research excludes known unsupported catalog models and rejects manual unsu
   assert.equal(paidCalls,1);assert.equal(automatic.routing.model,'gpt-4.1-mini');assert.deepEqual(automatic.conversation.messages.at(-1).sources,[source]);
   const manual=await handleChat(request('/api/chat',{text:'의정부 평일 사회복지 실습처 바로 찾아줘',requestId:'unsupported-manual',provider:'openai',model:'gpt-5-mini',routingMode:'manual'}),env);
   assert.equal(manual.status,400);assert.match(await manual.text(),/웹 검색을 지원하지/);assert.equal(paidCalls,1,'Manual rejection must happen before a paid API call.');
+ }finally{globalThis.fetch=saved;}
+});
+
+test('public Naver cafe follow-up researches the same practicum without a connection card',async()=>{
+ const env=fixture(),saved=globalThis.fetch,posted:any[]=[];
+ try{
+  globalThis.fetch=mockProvider(body=>{posted.push(body);assert.ok(isSearch(body));return groundedResponse();});
+  await connect(env);
+  const first=await chat(env,'인천서구 실습처좀 찾아줘','incheon-cafe-first');
+  assert.equal(posted.length,1);assert.deepEqual(first.conversation.messages.at(-1).sources,[source]);
+  const next=await chat(env,'네이버 맘카페 전부 찾아주라','incheon-cafe-next',first.conversation.id);
+  assert.equal(posted.length,2);
+  assert.match(posted[1].input,/인천서구.*실습.*네이버 맘카페/);
+  const answer=next.conversation.messages.at(-1);
+  assert.deepEqual(answer.sources,[source]);assert.equal(answer.actions,undefined);
  }finally{globalThis.fetch=saved;}
 });

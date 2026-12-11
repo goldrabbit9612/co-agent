@@ -4,7 +4,7 @@ import { selectRoute, manualRoute, executionBudget, type ExecutionBudget, type R
 import { detectService } from './services.ts';
 import { readProviderStream, ProviderStreamError } from './provider-stream.ts';
 import { runWebResearch, WebResearchError } from './web-research.ts';
-import { planResearch } from './research-intent.ts';
+import { isPublicNaverResearch, planResearch } from './research-intent.ts';
 import { CONVERSATION_POLICY } from './conversation-policy.ts';
 import { NaverMailError, naverMailAvailability, normalizeNaverAccount, verifyNaverMail, countNaverMailToday, connectNaverMailAccount, verifyNaverMailAccount, executeNaverMailAccount, revokeNaverMailAccount, setConnectorConnectionEnabled, listConnectorJobs, saveConnectorJob, type NaverMailEnv } from './naver-mail.ts';
 export type Env = { DB: D1Database; BUCKET: R2Bucket; VAULT_SECRET: string } & NaverMailEnv;
@@ -347,7 +347,7 @@ function publicError(error: unknown) {
 }
 async function chat(env: Env, user: string, payload: RecordData, emit?: ChatEmit) {
  const input=text(payload.text,16000,true); const requestId=id(payload.requestId);
- const detected=serviceTaskIntent(input)?detectService(input):undefined;
+ const detected=!isPublicNaverResearch(input)&&serviceTaskIntent(input)?detectService(input):undefined;
  const service=detected?.category==='AI 서비스'?undefined:detected;
  const progress:Extract<ChatEvent,{type:'status'}>[]=[];
  const publish:ChatEmit=event=>{if(event.type==='status')progress.push(event);emit?.(event);};

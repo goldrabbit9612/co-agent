@@ -6,6 +6,7 @@ import {readChatResponse} from '../lib/chat-client';
 import {Markdown} from '../components/chat-markdown';
 import {AssistantBubbles, TypingBubble} from '../components/assistant-bubbles';
 import {ChatWorkCard} from '../components/chat-work-card';
+import {isPublicNaverResearch} from '../lib/research-intent';
 import {detectService} from '../lib/services';
 import {ChatSources} from '../components/chat-sources';
 import {ChatServiceCard} from '../components/chat-service-card';
@@ -59,10 +60,9 @@ export default function Home(){
   }catch(e:any){if(e.retryable===true&&(!e.requestId||e.requestId===pendingSend.current?.requestId))pendingSend.current=null;setDraft(content);setAttachments(ids);setOptimistic(null);notify(e.message||'답변 연결이 잠깐 끊겼어요. 같은 요청을 다시 보내면 이어서 확인할게요.');void reload();}finally{sendLock.current=false;setSending(false);setStreamText('');setStreamProgress([]);}
  }
  function actionsForMessage(message:any,index:number){
-  if(message.actions?.length)return message.actions;
-  if(message.role!=='assistant'||!/(?:연결.{0,15}(?:필요|없|되지|해제)|확인할 수 없)/.test(message.content||''))return [];
-  const previous=[...messages.slice(0,index)].reverse().find((m:any)=>m.role==='user');const service=detectService(previous?.content||'');
-  return service?[{type:'connect_service',serviceId:service.id,label:'연결하기'}]:[];
+  const previous=[...messages.slice(0,index)].reverse().find((m:any)=>m.role==='user');
+  if(isPublicNaverResearch(previous?.content||''))return [];
+  return Array.isArray(message.actions)?message.actions:[];
  }
  function openConnection(action:any,message:any){
   const index=messages.findIndex((m:any)=>m.id===message.id);

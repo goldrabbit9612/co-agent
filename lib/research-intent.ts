@@ -24,7 +24,11 @@ function publicRequest(input:string):string {
   .replace(/(?:비밀번호|password|토큰|token|api[_\s-]?key)\s*[:=]\s*\S+/gi,'')
   .replace(/\s+/g,' ').trim().slice(0,700);
 }
+function privateCafeTask(input:string):boolean {
+ return /(?:카페|게시글|게시판)/.test(input)&&/(?:내가\s*가입|가입한|회원\s*전용|비공개|(?:글|댓글)\s*(?:써|올려)|가입해|탈퇴해)/.test(input);
+}
 function privateTask(input:string):boolean {
+ if(privateCafeTask(input))return true;
  if(/(?:한평생\s*오피스|사내|내부\s*(?:문서|자료|시스템)|우리\s*(?:회사|팀)의?\s*(?:매출|문서|자료|고객)|내\s*(?:메일|일정|계정|문서|드라이브|고객|직원)|받은\s*(?:편지|메일)|읽지\s*않은\s*메일|계좌|주민등록|비밀번호|로그인|API\s*키|인증정보)/i.test(input))return true;
  if(/(?:보관함|기억\s*노트|내\s*(?:파일|자료|연락처)|(?:아까|전에|방금|내가|우리).{0,15}(?:올린|올렸|보낸|저장|첨부|업로드)|(?:저장|첨부|업로드)(?:한|된|해\s*둔|해\s*놓은)?\s*(?:파일|자료|문서|연락처|기록|메모)|(?:고객|직원|문의)\s*(?:DB|디비|명단|기록|자료))/i.test(input))return true;
  return /(?:네이버\s*메일|gmail|아웃룩|outlook|구글\s*드라이브|google\s*drive|캘린더|slack|슬랙|노션|notion)/i.test(input)
@@ -74,6 +78,22 @@ function restored(value:unknown):ResearchState|null {
 function explicitResearch(input:string):boolean {
  return findIntent.test(input)||(practicum.test(input)&&/(?:필요|못\s*구|구하|구했|가능한\s*곳)/.test(input));
 }
+const naverCafe=/(?:맘\s*카페|(?:네이버|naver)\s*(?:의\s*)?카페)/i;
+const naverPublicCorrection=/(?:네이버|naver).{0,12}(?:계정\s*)?연결\s*없(?:이|어도).{0,20}(?:찾|검색|조사)/i;
+
+export function isPublicNaverResearch(input:string):boolean {
+ if(cancelIntent.test(input)||howTo.test(input)||privateTask(input))return false;
+ return (naverCafe.test(input)&&explicitResearch(input))||naverPublicCorrection.test(input);
+}
+
+function refineNaverSearch(previous:ResearchState|null,input:string):ResearchState {
+ const scope=naverCafe.test(input)?publicRequest(input):'네이버 맘카페 공개 게시글에서 찾아줘';
+ if(previous?.kind==='practicum'&&!practicum.test(input)){
+  return {...previous,request:publicRequest(previous.request+' '+scope),awaiting:null};
+ }
+ return fresh(scope,practicum.test(input)?'practicum':'public');
+}
+
 function conditionReply(input:string,state:ResearchState):boolean {
  if(input.length>180||privateTask(input)||cancelIntent.test(input))return false;
  // Only objectless commands continue a pending task. A new object starts a new task.
@@ -96,6 +116,7 @@ function migrate(messages:ResearchContext['messages']):ResearchState|null {
   const content=typeof message.content==='string'?message.content.slice(0,2000):'';
   if(message.role==='user'){
    if(!privateTask(content)&&!howTo.test(content)&&practicum.test(content)&&explicitResearch(content))candidate=fresh(content,'practicum');
+   else if(candidate&&isPublicNaverResearch(content))candidate=refineNaverSearch(candidate,content);
    else if(candidate&&conditionReply(content,candidate))candidate=updateConditions({...candidate,awaiting:null},content);
    else candidate=null;
   }else if(message.role==='assistant'&&candidate&&/[?？]|(?:어느|언제|평일|주말|기간).{0,60}(?:알려|인가요|가능하|정해져)/.test(content)){
@@ -124,7 +145,10 @@ export function planResearch(input:string,context:ResearchContext={}):ResearchPl
  if(!value||privateTask(value)||cancelIntent.test(value)||howTo.test(value))return {action:'none',state:null};
  const previous=restored(context.state)||migrate(context.messages);
  let state:ResearchState|null=null;
- if(practicum.test(value)&&explicitResearch(value)){
+ if(isPublicNaverResearch(value)){
+  if(naverPublicCorrection.test(value)&&!previous)return {action:'none',state:null};
+  state=refineNaverSearch(previous,value);
+ }else if(practicum.test(value)&&explicitResearch(value)){
   state=fresh(value,'practicum');
   // A repeat request to the same ongoing task must not restart a question loop.
   if(previous?.kind==='practicum')state=updateConditions({...previous,request:publicRequest(`${previous.request} ${state.request}`),awaiting:null},value);
@@ -132,10 +156,8 @@ export function planResearch(input:string,context:ResearchContext={}):ResearchPl
  else if(explicitResearch(value))state=fresh(value,'public');
  if(!state)return {action:'none',state:null};
  if(state.kind==='practicum'&&!state.clarified&&!skipQuestion.test(value)){
-  const missing=!state.region?'region':!state.schedule?'schedule':null;
-  if(missing){
-   const question=missing==='region'?'어느 지역에서 실습할 곳을 찾으세요?':'평일에도 실습할 수 있으세요, 아니면 주말만 가능하세요?';
-   return {action:'clarify',question,state:{...state,clarified:true,awaiting:missing}};
+  if(!state.region&&!isPublicNaverResearch(value)){
+   return {action:'clarify',question:'어느 지역에서 실습할 곳을 찾으세요?',state:{...state,clarified:true,awaiting:'region'}};
   }
  }
  return {action:'search',query:queryFor(state),state:{...state,awaiting:null}};
