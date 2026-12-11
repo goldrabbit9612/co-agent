@@ -16,7 +16,7 @@ export type WebResearchInput = {
   provider: ResearchProvider; key: string; model: string; query: string;
   maxOutputTokens?: number; maxSearchCalls?: number;
 };
-type ErrorCode = 'invalid_input' | 'provider_error' | 'timeout' | 'response_limit' | 'incomplete' | 'no_sources';
+type ErrorCode = 'invalid_input' | 'provider_error' | 'transport' | 'redirect' | 'timeout' | 'response_limit' | 'incomplete' | 'no_sources';
 export class WebResearchError extends Error {
   readonly code: ErrorCode;
   readonly usage: ResearchUsage;
@@ -223,7 +223,12 @@ export async function runWebResearch(input: WebResearchInput, fetcher: typeof fe
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetcher(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal: controller.signal, redirect: 'error' });
+    const response = await fetcher(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal: controller.signal, redirect: 'manual' });
+    // Older Workers runtimes reject redirect:"error" before making the request.
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => {});
+      throw new WebResearchError('redirect', '검색 서비스가 다른 주소로 이동을 요청해 연결을 중단했어요.');
+    }
     const data = await readJson(response);
     if (!response.ok || data.error) {
       const message = response.status === 401 || response.status === 403 ? '연결된 AI의 검색 권한을 확인해 주세요.' : response.status === 429 ? '검색 서비스가 잠시 붐비고 있어요. 조금 뒤에 다시 요청해 주세요.' : '연결된 AI에서 웹 검색을 완료하지 못했어요. 검색 지원과 연결 상태를 확인해 주세요.';
@@ -232,6 +237,6 @@ export async function runWebResearch(input: WebResearchInput, fetcher: typeof fe
     return parseResearch(input, data);
   } catch (error) {
     if (error instanceof WebResearchError) throw error;
-    throw new WebResearchError(controller.signal.aborted ? 'timeout' : 'provider_error', controller.signal.aborted ? '검색이 오래 걸려 중단했어요. 잠시 후 다시 요청해 주세요.' : '검색 서비스와 연결되지 않았어요. 잠시 후 다시 요청해 주세요.');
+    throw new WebResearchError(controller.signal.aborted ? 'timeout' : 'transport', controller.signal.aborted ? '검색이 오래 걸려 중단했어요. 잠시 후 다시 요청해 주세요.' : '검색 서비스와 연결되지 않았어요. 잠시 후 다시 요청해 주세요.');
   } finally { clearTimeout(timeout); }
 }

@@ -254,7 +254,13 @@ async function research(env: Env, user: string, p: Provider, key: string, model:
  };
  let result;
  try{result=await runWebResearch({provider:p,key,model,query,maxOutputTokens:budget.maxOutputTokens,maxSearchCalls:budget.tier==='deep'?4:2});}
- catch(error){if(error instanceof WebResearchError&&error.usageKnown)await record(error,true);throw error;}
+ catch(error){
+  if(error instanceof WebResearchError){
+   console.warn('web_research_failed',{provider:p,code:error.code});
+   if(error.usageKnown)await record(error,true);
+  }
+  throw error;
+ }
  await record(result);return result;
 }
 async function generate(env: Env, user: string, p: Provider, key: string, model: string, system: string, messages: any[], files: any[], requestId: string, emit: ChatEmit | undefined, publishStatus: ChatEmit, budget: ExecutionBudget) {

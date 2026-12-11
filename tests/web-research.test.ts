@@ -15,7 +15,7 @@ test('OpenAI invokes actual bounded native search and returns clickable source e
   let requests = 0;
   const result = await runWebResearch(input, mocked(openai(), 200, (url, init) => {
     requests++; assert.equal(url, 'https://api.openai.com/v1/responses');
-    assert.equal(init.redirect, 'error'); assert.equal(new Headers(init.headers).get('authorization'), `Bearer ${input.key}`);
+    assert.equal(init.redirect, 'manual'); assert.equal(new Headers(init.headers).get('authorization'), `Bearer ${input.key}`);
     const body = JSON.parse(String(init.body));
     assert.equal(body.model, input.model); assert.equal(body.tools[0].type, 'web_search');
     assert.equal(body.tool_choice, 'required'); assert.equal(body.max_tool_calls, 2); assert.equal(body.max_output_tokens, 3_000);
@@ -134,4 +134,14 @@ test('caller budgets are honored and capped before native calls', async () => {
       const body = JSON.parse(String(init.body)); assert.equal(body.max_output_tokens, expectedTokens); assert.equal(body.max_tool_calls, expectedCalls);
     }));
   }
+});
+
+test('search never follows a redirect on Workers-compatible fetch', async () => {
+  let calls = 0;
+  await assert.rejects(runWebResearch(input, async (_url, init) => {
+    calls++;
+    assert.equal(init?.redirect, 'manual');
+    return new Response(null, {status: 302, headers: {location: 'https://example.org/redirect'}});
+  }), (error: unknown) => error instanceof WebResearchError && error.code === 'redirect');
+  assert.equal(calls, 1);
 });
