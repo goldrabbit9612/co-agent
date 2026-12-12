@@ -32,4 +32,4 @@ export function AssistantBubbles({text,streaming=false,reveal=false,initialVisib
  </div>;
 }
 
-export function TypingBubble(){return <div className="typing-status" role="status" aria-label="자몽이 답변을 준비하고 있어요"><div className="thinking-bubble" aria-hidden="true"><span/><span/><span/></div></div>;}
+export function TypingBubble(){return <div className="typing-status" role="status" aria-label="COSMIC이 답변을 준비하고 있어요"><div className="thinking-bubble" aria-hidden="true"><span/><span/><span/></div></div>;}

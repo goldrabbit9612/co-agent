@@ -1,0 +1,156 @@
+/* COSMIC 레이아웃: 왼쪽 한평생 오피스 메뉴 · 가운데 오피스 화면 · 오른쪽 COSMIC 에이전트 */
+.workspace{background:#f4f6fa}
+
+/* ── 왼쪽: 한평생 오피스 메뉴 ── */
+.office-sidebar{width:236px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;border-right:1px solid #e6e9ef;padding:16px 12px 12px;overflow-y:auto;z-index:40;transition:width .18s}
+.office-sidebar.collapsed{width:66px;padding:16px 10px 12px;align-items:center}
+.office-brand{display:flex;align-items:center;gap:8px;padding:2px 4px 14px;width:100%}
+.office-sidebar.collapsed .office-brand{flex-direction:column;gap:10px;padding:2px 0 10px}
+.office-brand img{width:30px;height:auto;object-fit:contain}
+.office-brand b{font-size:19px;font-weight:800;letter-spacing:.06em;color:#191f28}
+.office-collapse{margin-left:auto;width:30px;height:30px;color:#6b7280;border-radius:8px}
+.office-sidebar.collapsed .office-collapse{margin:0}
+.office-search{display:flex;align-items:center;gap:8px;border:1px solid #e6e9ef;border-radius:10px;padding:8px 10px;margin-bottom:2px;color:#9ca3af}
+.office-search input{border:0;outline:0;font-size:13px;width:100%;background:transparent;min-width:0}
+.office-nav{display:flex;flex-direction:column;width:100%}
+.office-caption{font-size:11px;font-weight:700;color:#6b7280;padding:14px 10px 6px;letter-spacing:.01em}
+.office-sep{height:1px;background:#eef0f4;margin:8px 8px}
+.office-item{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:7px 10px;border-radius:8px;font-size:13px;color:#4b5563;text-align:left}
+.office-item:hover{background:#eef2ff}
+.office-item.active{background:#e8efff;color:#1e4fd8;font-weight:700}
+.office-item.sub{padding-left:37px}
+.office-parent{color:#191f28;font-weight:600}
+.office-chevron{margin-left:auto;color:#9ca3af;transform:rotate(0);transition:transform .15s}
+.office-chevron.up{transform:rotate(180deg)}
+.office-sidebar.collapsed .office-item{width:42px;height:38px;min-height:38px;padding:0;justify-content:center}
+.office-search-icon{border:1px solid #e6e9ef;border-radius:10px!important;color:#9ca3af!important;margin-bottom:2px}
+.office-user{margin-top:auto;display:flex;align-items:center;gap:10px;border-top:1px solid #eef0f4;padding:12px 6px 2px;width:100%}
+.office-sidebar.collapsed .office-user{justify-content:center;padding:12px 0 2px}
+.office-avatar{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:#1e4fd8;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.office-user b{display:block;font-size:12.5px}
+.office-user small{display:block;font-size:11px;color:#6b7280}
+
+/* ── 가운데: 오피스 화면 ── */
+.office-stage{flex:1;min-width:0;display:flex;flex-direction:column;background:#f4f6fa}
+.stage-bar{display:flex;align-items:center;gap:12px;padding:0 24px;height:58px;min-height:58px;background:#fff;border-bottom:1px solid #e6e9ef}
+.stage-crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7280}
+.stage-crumb svg{color:#c0c4cc}
+.stage-crumb b{color:#191f28}
+.stage-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.stage-btn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#374151;border:1px solid #e6e9ef;border-radius:8px;padding:7px 12px;background:#fff}
+.stage-bell{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e6e9ef;border-radius:8px;color:#374151;background:#fff}
+.stage-mobile-close{display:none}
+.stage-scroll{flex:1;overflow-y:auto;min-height:0}
+.office-stage .page-container{background:#fff;min-height:100%;max-width:none}
+.stage-placeholder{padding:24px 28px 40px;display:flex;flex-direction:column;gap:16px}
+.stage-head{display:flex;align-items:center;gap:10px}
+.stage-head h1{font-size:22px;font-weight:800;letter-spacing:-.04em}
+.stage-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#b45309;background:#fff7e6;border:1px solid #fde2b3;border-radius:999px;padding:3px 10px}
+.stage-desc{font-size:13px;color:#6b7280;margin-top:-6px}
+.skeleton-tabs{display:flex;gap:6px;background:#fff;border:1px solid #e6e9ef;border-radius:10px;padding:5px;align-self:flex-start}
+.skeleton-tabs span{width:84px;height:26px;border-radius:7px;background:#f1f3f7}
+.skeleton-tabs span.on{background:#e8efff}
+.skeleton-grid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.skeleton-card{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.skeleton-card.big{flex:999 1 420px;min-width:0}
+.skeleton-side{flex:1 1 220px;display:flex;flex-direction:column;gap:16px}
+.skeleton-card i{display:block;height:10px;border-radius:5px;background:#f1f3f7}
+.skeleton-card i.tall{height:26px;border-radius:8px}
+.skeleton-card i.bar{height:10px;background:#dfe7ff}
+.skeleton-row{display:flex;align-items:center;gap:14px}
+.skeleton-row i.w20{flex:0 0 56px}
+.skeleton-card.table .skeleton-row{justify-content:space-between;padding:6px 0;border-top:1px solid #f1f3f7}
+.skeleton-card.table .skeleton-row:first-child{border-top:0}
+.w10{width:10%}.w20{width:20%}.w30{width:30%}.w40{width:40%}.w50{width:50%}.w60{width:60%}.w70{width:70%}.w80{width:80%}.w90{width:90%}
+
+/* ── 오른쪽: COSMIC 에이전트 ── */
+.agent-panel.main-area{flex:0 0 420px;width:420px;border-left:1px solid #e6e9ef}
+.agent-head{position:relative;z-index:20;background:#fff;border-bottom:1px solid #e6e9ef;padding:8px 10px 26px;display:flex;flex-direction:column;gap:8px}
+.cosmic-tabs{display:flex;align-items:stretch;gap:2px}
+.cosmic-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;font-size:11px;color:#4b5563;padding:7px 0;white-space:nowrap}
+.cosmic-tab.active{background:#e8efff;color:#1e4fd8;font-weight:700}
+.cosmic-tab.active:hover{background:#dbe6ff}
+.agent-chips{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.agent-chip{display:flex;align-items:center;gap:5px;border:1px solid #e6e9ef;background:#fff;font-size:11.5px;color:#374151;border-radius:999px;padding:4px 9px}
+.agent-chip.active{border-color:#b9ccff;background:#eef3ff;color:#1e4fd8}
+.agent-chip b{background:#eef0f4;border-radius:6px;padding:0 5px;font-size:10.5px}
+.history-wrap{margin-left:auto;position:relative}
+.agent-history-btn{display:flex;align-items:center;gap:3px;font-size:11.5px;color:#4b5563;padding:4px 4px;border-radius:6px}
+.agent-new{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid #e6e9ef;border-radius:8px;color:#374151;background:#fff}
+.history-pop{position:absolute;right:-34px;top:30px;width:300px;max-height:420px;display:flex;flex-direction:column;background:#fff;border:1px solid #ececef;border-radius:16px;box-shadow:0 12px 40px #22222a1c;padding:8px;z-index:2}
+.history-pop .history-head{padding:8px 8px 6px}
+.history-pop .conversation-list{max-height:340px}
+/* 캐릭터: 메뉴 영역과 채팅 영역 사이 선 위에 걸쳐 앉는다 (피클식) */
+.agent-status{position:relative;z-index:21;align-self:center;display:flex;flex-direction:column;align-items:center;margin-top:-21px;margin-bottom:2px;padding:0;background:none!important}
+.agent-status-face{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #e6e9ef;display:grid;place-items:center;overflow:hidden;position:relative;z-index:1;margin-bottom:-12px}
+.agent-status-face .mascot{width:34px;height:auto;max-height:30px;object-fit:contain}
+.agent-status-tag{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:13px 14px 5px;text-align:center;box-shadow:0 2px 8px #141e3c0f;line-height:1.35}
+.agent-status-tag b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em}
+.agent-status-tag small{display:block;font-size:10.5px;color:#6b7280}
+.agent-status:hover .agent-status-tag{border-color:#c9d7ff}
+/* 패널 폭에 맞춘 채팅 */
+.agent-panel .chat-scroll{background:#fbfcfe}
+.agent-panel .welcome{padding:10px 18px 12px}
+.agent-panel .welcome-label{display:none}
+.agent-panel .welcome-avatar{width:150px;height:110px;margin:4px auto 2px}
+.agent-panel .welcome-avatar .mascot{width:140px;height:auto}
+.agent-panel .welcome h1{font-size:22px;line-height:1.5}
+.agent-panel .welcome>p{font-size:12px;margin-top:8px}
+.agent-panel .prompt-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}
+.agent-panel .prompt-card{min-height:96px;padding:13px 12px}
+.agent-panel .prompt-emoji{font-size:20px;margin-bottom:6px}
+.agent-panel .prompt-card b{font-size:12px;white-space:normal}
+.agent-panel .explore-link{margin-top:14px}
+.agent-panel .message-list{max-width:none;padding-left:16px;padding-right:16px}
+.agent-panel .composer-wrap{max-width:none;padding:10px 14px 12px;border-top:1px solid #eef0f4;background:#fff}
+.agent-panel .composer{padding:12px 12px 8px;border-radius:16px}
+.agent-panel .composer-hint,.agent-panel .keyboard-note{display:none}
+.agent-panel .composer-note{justify-content:center}
+.model-wrap{position:relative}
+.model-pill.compact{padding:5px 9px;font-size:11.5px;gap:5px}
+.model-pill.compact .provider-symbol{width:19px;height:19px}
+.agent-panel .model-menu{top:auto;bottom:calc(100% + 10px);right:-50px;width:300px}
+/* 카탈로그 */
+.catalog{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:4px 16px 16px;background:#fbfcfe}
+.catalog-tabs{display:flex;align-items:center;gap:4px}
+.catalog-arrow{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid #e6e9ef;background:#fff;color:#374151}
+.catalog-arrow:disabled{color:#d1d5db;opacity:1}
+.catalog-tab-window{flex:1;min-width:0;display:flex;gap:5px;overflow:hidden}
+.catalog-tab{flex:none;display:flex;align-items:center;gap:5px;border:1px solid #e6e9ef;background:#fff;color:#374151;border-radius:999px;font-size:12px;padding:6px 10px}
+.catalog-tab.active{background:#191f28;border-color:#191f28;color:#fff;font-weight:700}
+.catalog-tab.active:hover{background:#191f28}
+.catalog-tab img{object-fit:contain}
+.catalog-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+.catalog-group{display:flex;flex-direction:column;gap:6px}
+.catalog-group-head{display:flex;align-items:baseline;gap:6px;padding:4px 2px 0}
+.catalog-group-head b{font-size:13px;font-weight:800}
+.catalog-group-head span{font-size:11px;color:#9ca3af}
+.catalog-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #eef0f4;border-radius:12px;padding:10px}
+.catalog-icon{flex:none;width:46px;height:46px;border-radius:12px;background:#f5f7fb;display:grid;place-items:center}
+.catalog-icon img{object-fit:contain}
+.catalog-copy{flex:1;min-width:0}
+.catalog-copy h3{font-size:13px;font-weight:700}
+.catalog-copy p{font-size:11.5px;color:#6b7280;line-height:1.45}
+.catalog-copy small{display:block;font-size:10.5px;color:#9ca3af;margin-top:2px}
+.catalog-start{flex:none;border-radius:8px;background:#191f28;color:#fff;font-size:11.5px;font-weight:700;padding:7px 11px}
+.catalog-start:hover{background:#2f3742}
+
+/* 좁은 화면: 오피스 메뉴는 아이콘만 */
+@media (max-width:1100px){
+  .office-sidebar:not(.open){width:66px;padding:16px 10px 12px;align-items:center}
+  .office-sidebar:not(.open) .office-brand b,.office-sidebar:not(.open) .office-search,.office-sidebar:not(.open) .office-caption,.office-sidebar:not(.open) .office-item span,.office-sidebar:not(.open) .office-chevron,.office-sidebar:not(.open) .office-user>span:last-child{display:none}
+  .office-sidebar:not(.open) .office-item{width:42px;height:38px;min-height:38px;padding:0;justify-content:center}
+  .office-sidebar:not(.open) .office-brand{flex-direction:column;gap:10px}
+  .agent-panel.main-area{flex-basis:380px;width:380px}
+}
+/* 모바일: COSMIC 채팅이 기본, 오피스 메뉴는 서랍, 오피스 화면은 위에 덮어서 연다 */
+@media (max-width:850px){
+  .office-sidebar{position:fixed;inset:0 auto 0 0;width:260px!important;transform:translateX(-100%);visibility:hidden;transition:transform .2s;box-shadow:0 0 40px #0002}
+  .office-sidebar.open{transform:none;visibility:visible}
+  .office-stage{display:none}
+  .office-stage.mobile-open{display:flex;position:fixed;inset:0;z-index:38}
+  .stage-mobile-close{display:grid}
+  .agent-panel.main-area{flex:1;width:auto;border-left:0}
+  .cosmic-tab span{font-size:10px}
+  .agent-panel .bottom-nav{display:none}
+}

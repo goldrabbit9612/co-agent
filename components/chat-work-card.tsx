@@ -43,7 +43,7 @@ export function ChatWorkCard({progress, active=false, request}:{progress:unknown
     const label=task.phase==='done'?'완료':task.phase==='error'?'확인 필요':running?'진행 중':'중단됨';
     return <li key={task.id} className={'is-'+task.phase}><span className="chat-work-step-icon"><StepIcon size={17} className={running?'chat-work-spin':''}/></span><strong>{task.title}</strong><span>{label}</span></li>;
    })}</ol>
-   <p className="chat-work-footnote">{active?'결과는 이 대화에서 확인할 수 있어요.':summary.phase==='error'?'확인이 필요한 내용은 자몽의 답변을 함께 살펴봐 주세요.':summary.phase==='interrupted'?'끝까지 완료됐는지 확인하지 못했어요. 대화에서 다시 확인해 주세요.':'완료된 작업의 결과는 대화에 남아 있어요.'}</p>
+   <p className="chat-work-footnote">{active?'결과는 이 대화에서 확인할 수 있어요.':summary.phase==='error'?'확인이 필요한 내용은 COSMIC의 답변을 함께 살펴봐 주세요.':summary.phase==='interrupted'?'끝까지 완료됐는지 확인하지 못했어요. 대화에서 다시 확인해 주세요.':'완료된 작업의 결과는 대화에 남아 있어요.'}</p>
   </dialog>
  </div>;
 }
