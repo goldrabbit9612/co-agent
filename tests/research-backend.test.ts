@@ -201,3 +201,23 @@ test('browser work dispatches reads once and waits for approval before handing o
  assert.equal((await action('browserHeartbeat',poll)).job.id,writeId);
  assert.equal((await action('browserHeartbeat',poll)).job,undefined);
 });
+
+test('structured research saves a real XLSX and attaches it to the answer',async()=>{
+ const env=fixture(),saved=globalThis.fetch;
+ try{
+  globalThis.fetch=mockProvider(body=>{assert.ok(isSearch(body));assert.match(body.instructions,/마크다운 표/);return groundedResponse();});
+  await connect(env);
+  const result=await chat(env,'인천서구 실습처좀 찾아줘','practicum-workbook');
+  const message=result.conversation.messages.at(-1);
+  assert.equal(message.artifacts.length,1);
+  const file=message.artifacts[0];
+  assert.match(file.name,/\.xlsx$/);
+  const bytes=env.BUCKET.objects.get('alice/'+file.fileId);
+  assert.ok(bytes instanceof Uint8Array);
+  const {extractOfficeText}=await import('../lib/documents.ts');
+  const readable=extractOfficeText(bytes,file.name);
+  assert.match(readable,/테스트 기관/);
+  assert.match(readable,/welfare\.net/);
+  assert.deepEqual(message.sources,[source]);
+ }finally{globalThis.fetch=saved;}
+});

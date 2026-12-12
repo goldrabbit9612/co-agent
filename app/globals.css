@@ -28,3 +28,6 @@ body{zoom:.9;width:auto;height:auto}
 
 /* Keep all permission and workspace navigation reachable on shorter screens. */
 .sidebar{overflow-y:auto}.sidebar>.nav-item,.sidebar>.new-chat,.sidebar>.nav-caption,.sidebar>.sidebar-divider,.sidebar>.history-head,.sidebar>.sidebar-bottom{flex-shrink:0}
+
+.chat-artifact{display:flex;align-items:center;gap:10px;max-width:420px;padding:11px 14px;margin:8px 0;border:1px solid var(--line,#dbe4f2);border-radius:12px;color:inherit;background:#f7faff;text-decoration:none}
+.chat-artifact span{flex:1;min-width:0;overflow-wrap:anywhere}.chat-artifact:hover{border-color:#7595cd}
