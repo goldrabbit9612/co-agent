@@ -170,3 +170,34 @@ test('public Naver cafe follow-up researches the same practicum without a connec
   assert.deepEqual(answer.sources,[source]);assert.equal(answer.actions,undefined);
  }finally{globalThis.fetch=saved;}
 });
+
+test('browser work dispatches reads once and waits for approval before handing out a write',async()=>{
+ const env=fixture(),deviceId=crypto.randomUUID();
+ const read={id:crypto.randomUUID(),revision:crypto.randomUUID(),name:'오피스 오늘 매출',aliases:['오늘 매출 확인해줘'],effect:'read'};
+ const write={id:crypto.randomUUID(),revision:crypto.randomUUID(),name:'상담 상태 변경',aliases:[],effect:'write'};
+ const poll={deviceId,recipes:[read,write]};
+ async function action(name:string,payload:any,expected=200,user='alice'){
+  const req=request('/api/app',{action:name,payload});
+  req.headers.set('oai-authenticated-user-id',user);
+  const result=await handleApp(req,env);assert.equal(result.status,expected,await result.clone().text());
+  return await result.json() as any;
+ }
+ assert.equal((await action('browserHeartbeat',poll)).job,undefined);
+ const readId=crypto.randomUUID();
+ const response=await chat(env,'오늘 매출 확인해줘',readId);
+ assert.equal(response.conversation.messages.at(-1).browserJobId,readId);
+ const claims=await Promise.all([action('browserHeartbeat',poll),action('browserHeartbeat',poll)]);
+ assert.equal(claims.filter(claim=>claim.job).length,1);
+ const lease=claims.find(claim=>claim.job).job.lease;
+ await action('browserJobResult',{id:readId,lease,deviceId,ok:true,result:'매출 화면'},409,'bob');
+ await action('browserJobResult',{id:readId,lease,deviceId,ok:true,result:'매출 화면'});
+ assert.equal((await action('browserJobRead',{id:readId})).job.result,'매출 화면');
+
+ const writeId=crypto.randomUUID();
+ await chat(env,'/실행 상담 상태 변경',writeId);
+ assert.equal((await action('browserJobRead',{id:writeId})).job.status,'approval');
+ assert.equal((await action('browserHeartbeat',poll)).job,undefined);
+ await action('browserJobApprove',{id:writeId});
+ assert.equal((await action('browserHeartbeat',poll)).job.id,writeId);
+ assert.equal((await action('browserHeartbeat',poll)).job,undefined);
+});

@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "자몽 브라우저 실행기",
+  "version": "0.1.0",
+  "description": "로그인한 업무 탭에서 등록한 자몽 업무를 실행합니다.",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {"service_worker": "runner.js"},
+  "action": {"default_popup": "setup.html"},
+  "content_scripts": [{
+    "matches": ["https://jamong-work-ai.yan9612211214412.chatgpt.site/*"],
+    "js": ["bridge.js"]
+  }]
+}

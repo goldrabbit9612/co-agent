@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>자몽 브라우저 실행기</title>
+<style>body{width:360px;padding:12px;font:14px system-ui}label{display:block;margin:10px 0}input,textarea{box-sizing:border-box;width:100%;margin-top:4px;padding:6px}textarea{height:160px}button{padding:8px;margin-right:6px}p{line-height:1.45}#status{white-space:pre-wrap}</style>
+<h2>브라우저 업무 등록</h2>
+<p>로그인한 업무 화면을 연 상태에서 등록하세요. 허용한 도메인의 지정 화면에서만 실행돼요.</p>
+<label>업무 이름<input id="name" maxlength="80" placeholder="한평생오피스 오늘 매출 조회"></label>
+<label>채팅 요청 문장 (줄마다 하나)<textarea id="aliases" style="height:65px" placeholder="한평생오피스 오늘 매출 확인해줘"></textarea></label>
+<label>실행 단계와 결과 위치<textarea id="recipe" spellcheck="false"></textarea></label>
+<button id="save">현재 업무 탭에 등록</button>
+<p id="status" role="status"></p>
+<ul id="recipes"></ul>
+<script src="setup.js"></script></html>

@@ -1,3 +1,4 @@
+import { browserRecipes, browserResultErrors, explicitBrowserCommand, isBrowserId, matchesBrowserRecipe, wantsBrowserSetup, type BrowserRecipe } from './browser-jobs.ts';
 import { ConnectionError, normalizeConnection, publicConnection, connectionScope, readableTool, verifyRemoteConnection, readRemoteConnection } from './connections.ts';
 import { extractOfficeText } from './documents.ts';
 import { selectRoute, manualRoute, executionBudget, type ExecutionBudget, type Routing } from './routing.ts';
@@ -56,13 +57,75 @@ async function connectorSnapshot(env: Env, user: string, connections: RecordData
   return {connectorJobs:jobs.filter((job:any)=>mapped.has(job.connectionId)).map((job:any)=>({...job,connectionId:mapped.get(job.connectionId)})),connectorStatus:{available:true,scheduleAvailable:true}};
  }catch(error){return {connectorJobs:[],connectorStatus:{available:true,scheduleAvailable:false,error:publicError(error)}};}
 }
-async function snapshot(env: Env, user: string, request?: Request) { const rows = await list(env, user); const by = (kind: string) => rows.filter(r => r._kind === kind).map(clean); const providers = PROVIDERS.map(p => publicProvider(rows.find(r => r._kind === 'provider' && r.id === p) || null, p)); const connectorState=await connectorSnapshot(env,user,by('connection')); const usageRows = await env.DB.prepare('SELECT COALESCE(SUM(input_tokens), 0) AS inputTokens, COALESCE(SUM(output_tokens), 0) AS outputTokens, COUNT(*) AS requests FROM usage WHERE user_id = ?').bind(user).first(); return { profile: by('profile')[0] || { id: 'profile', name: request?.headers.get('oai-authenticated-user-email')?.split('@')[0] || '나', assistantName: '자몽' }, conversations: by('conversation'), contacts: by('contact'), tasks: by('task'), memories: by('memory'), files: by('file').map(({ storageKey, ...r }) => r), providers, connections: by('connection').map(publicConnection), naverMail: naverMailAvailability(env), ...connectorState, usage: usageRows || { inputTokens: 0, outputTokens: 0, requests: 0 }, activity: by('activity').slice(0, 150) }; }
+const BROWSER_WINDOW = 90_000;
+const browserActive = (device:RecordData) => Date.now()-Number(device.seenAt)<BROWSER_WINDOW;
+function browserDeviceId(value:unknown) {
+ if(!isBrowserId(value))fail(400,'브라우저 연결 정보를 확인해 주세요.');
+ return value;
+}
+async function writeBrowserJob(env:Env,user:string,job:RecordData,expected:RecordData) {
+ const update=await env.DB.prepare("UPDATE entities SET data = ?, updated_at = ? WHERE user_id = ? AND kind = 'browser-job' AND id = ? AND json_extract(data, '$.revision') = ?").bind(JSON.stringify({...job,revision:uid()}),now(),user,job.id,expected.revision).run();
+ return Boolean(update.meta.changes);
+}
+function publicBrowserJob(job:RecordData) {
+ const status=job.expiresAt<Date.now()&&['queued','running','approval'].includes(job.status)?'expired':job.status;
+ return {id:job.id,name:job.name,effect:job.effect,status,result:job.result,error:job.error,createdAt:job.createdAt};
+}
+async function snapshot(env: Env, user: string, request?: Request) { const rows = await list(env, user); const by = (kind: string) => rows.filter(r => r._kind === kind).map(clean); const providers = PROVIDERS.map(p => publicProvider(rows.find(r => r._kind === 'provider' && r.id === p) || null, p)); const connectorState=await connectorSnapshot(env,user,by('connection')); const usageRows = await env.DB.prepare('SELECT COALESCE(SUM(input_tokens), 0) AS inputTokens, COALESCE(SUM(output_tokens), 0) AS outputTokens, COUNT(*) AS requests FROM usage WHERE user_id = ?').bind(user).first(); return { profile: by('profile')[0] || { id: 'profile', name: request?.headers.get('oai-authenticated-user-email')?.split('@')[0] || '나', assistantName: '자몽' }, conversations: by('conversation'), contacts: by('contact'), tasks: by('task'), memories: by('memory'), browserRecipes:by('browser-device').filter(device=>!device.revoked).flatMap(device=>device.recipes||[]), files: by('file').map(({ storageKey, ...r }) => r), providers, connections: by('connection').map(publicConnection), naverMail: naverMailAvailability(env), ...connectorState, usage: usageRows || { inputTokens: 0, outputTokens: 0, requests: 0 }, activity: by('activity').slice(0, 150) }; }
 const apiHeaders = (p: Provider, key: string) => ({ 'Content-Type': 'application/json', ...(p === 'google' ? { 'x-goog-api-key': key } : { Authorization: `Bearer ${key}` }), ...(p === 'anthropic' ? { 'anthropic-version': '2026-10-21' } : {}) });
 async function upstream(url: string, options: RequestInit, timeout = 55_000) { const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), timeout); try { const response = await fetch(url, { ...options, signal: controller.signal }); let data: any; try { data = await response.json(); } catch { fail(502, 'AI 서비스가 올바른 응답을 보내지 않았습니다.'); } if (!response.ok) { const code = response.status; if (code === 401 || code === 403) fail(400, 'API 키 또는 해당 모델의 접근 권한을 확인해 주세요.'); if (code === 429) fail(429, 'AI 사용 한도에 도달했습니다. 제공자의 잔액·요청 한도를 확인해 주세요.'); if (code === 404) fail(400, '선택한 모델을 사용할 수 없습니다. 모델 목록을 새로고침해 주세요.'); if (code === 400) fail(400, 'AI가 요청을 처리하지 못했습니다. 모델과 첨부 파일 지원 여부를 확인해 주세요.'); fail(502, 'AI 서비스에 일시적인 오류가 있습니다. 잠시 후 다시 시도해 주세요.'); } return data; } catch (e) { if (e instanceof AppError) throw e; fail(504, 'AI 응답을 받지 못했습니다. 중복 결제를 막기 위해 자동 재시도하지 않았습니다.'); } finally { clearTimeout(timer); } }
 async function modelList(p: Provider, key: string) { let models: any[] = []; let cursor = ''; for (let page = 0; page < 5; page++) { const base = p === 'openai' ? 'https://api.openai.com/v1/models' : p === 'anthropic' ? `https://api.anthropic.com/v1/models?limit=1000&lifecycle%5B%5D=active${cursor ? `&after_id=${encodeURIComponent(cursor)}` : ''}` : `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000${cursor ? `&pageToken=${encodeURIComponent(cursor)}` : ''}`; const data = await upstream(base, { headers: apiHeaders(p, key) }, 15_000); models.push(...(p === 'google' ? data.models || [] : data.data || [])); cursor = p === 'anthropic' && data.has_more ? data.last_id : p === 'google' ? data.nextPageToken : ''; if (!cursor) break; } return models.filter(m => p !== 'google' || m.supportedGenerationMethods?.includes('generateContent')).filter(m => p !== 'openai' || /^(gpt-|o\d)/.test(m.id) && !/(audio|realtime|transcrib|tts|image|embedding|search|codex)/.test(m.id)).map(m => ({ id: p === 'google' ? m.name.replace(/^models\//, '') : m.id, name: m.display_name || m.displayName || m.id, ...(m.capabilities ? { capabilities: m.capabilities } : {}), ...(m.line ? { line: m.line } : {}), ...(m.lifecycle ? { lifecycle: m.lifecycle } : {}) })).slice(0, 250); }
 function nextTaskRun(frequency: string, time: string, previous?: string) { const base = previous ? new Date(previous) : new Date(); const parts = /^(\d{2}):(\d{2})$/.exec(time); if (!parts || +parts[1] > 23 || +parts[2] > 59) fail(400, '시간을 확인해 주세요.'); const kst = new Date(base.getTime() + 9 * 60 * 60 * 1000); kst.setUTCHours(+parts[1], +parts[2], 0, 0); let date = new Date(kst.getTime() - 9 * 60 * 60 * 1000); if (date <= base) date = new Date(date.getTime() + (frequency === 'weekly' ? 7 : 1) * 86400000); if (frequency === 'weekdays') { while ([0, 6].includes(new Date(date.getTime() + 9 * 3600000).getUTCDay())) date = new Date(date.getTime() + 86400000); } return date.toISOString(); }
 
 export async function handleApp(request: Request, env: Env): Promise<Response> { return safe(async () => { const user = identity(request); if (!env.DB) fail(503, '데이터 저장소 연결을 준비 중입니다.'); if (request.method === 'GET') return json(await snapshot(env, user, request)); if (request.method !== 'POST') fail(405, '지원하지 않는 요청입니다.'); checkOrigin(request); const { action, payload = {} } = await body(request, LIMIT * 1.4); let result: any = {}; switch (action) {
+case 'browserHeartbeat': {
+ const deviceId=browserDeviceId(payload.deviceId), recipes=browserRecipes(payload.recipes);
+ if(!recipes)fail(400,'브라우저 업무 목록을 확인해 주세요.');
+ const existing=await get(env,user,'browser-device',deviceId);
+ if(existing?.revoked)fail(403,'연결이 해제됐어요. 브라우저 확장에서 다시 연결해 주세요.');
+ if(!existing&&((await list(env,user,'browser-device')).filter(d=>!d.revoked).length>=5))fail(409,'브라우저 연결은 최대 5개까지 가능해요.');
+ if(!existing||Date.now()-existing.seenAt>25_000||JSON.stringify(existing.recipes)!==JSON.stringify(recipes))
+  await put(env,user,'browser-device',{id:deviceId,seenAt:Date.now(),recipes});
+ const jobs=await env.DB.prepare("SELECT data FROM entities WHERE user_id = ? AND kind = 'browser-job' AND json_extract(data, '$.deviceId') = ? AND json_extract(data, '$.status') = 'queued' AND json_extract(data, '$.expiresAt') > ? ORDER BY updated_at ASC LIMIT 20").bind(user,deviceId,Date.now()).all<{data:string}>();
+ const job=(jobs.results||[]).map(row=>JSON.parse(row.data)).find(j=>recipes.some(recipe=>recipe.id===j.recipeId&&recipe.revision===j.recipeRevision));
+ if(job){
+  const lease=uid();
+  if(await writeBrowserJob(env,user,{...clean(job),status:'running',lease,expiresAt:Date.now()+120_000},job))
+   result.job={id:job.id,recipeId:job.recipeId,recipeRevision:job.recipeRevision,lease};
+ }
+ break;
+}
+case 'browserJobRead': {
+ const job=await get(env,user,'browser-job',browserDeviceId(payload.id));
+ if(!job)fail(404,'브라우저 작업을 찾을 수 없어요.');
+ result.job=publicBrowserJob(job);break;
+}
+case 'browserDevicesRead': {
+ result.devices=(await list(env,user,'browser-device')).filter(d=>!d.revoked).map(d=>({id:d.id,online:browserActive(d),recipes:d.recipes}));break;
+}
+case 'browserJobResult': {
+ const job=await get(env,user,'browser-job',browserDeviceId(payload.id));
+ if(!job||job.status!=='running'||job.expiresAt<Date.now()||job.deviceId!==browserDeviceId(payload.deviceId)||job.lease!==payload.lease)fail(409,'이 브라우저 작업은 종료됐어요.');
+ const device=await get(env,user,'browser-device',job.deviceId);
+ if(!device||device.revoked)fail(403,'브라우저 연결이 해제됐어요.');
+ const success=payload.ok===true;
+ const value=success?text(payload.result,3000,true):'';
+ const message=typeof payload.error==='string'&&Object.hasOwn(browserResultErrors,payload.error)?browserResultErrors[payload.error]:browserResultErrors.screen;
+ const updated={...job,status:success?'done':'error',result:value,error:success?'':message,lease:null};
+ if(!await writeBrowserJob(env,user,updated,job))fail(409,'브라우저 작업이 이미 종료됐어요.');
+ result.job=publicBrowserJob(updated);break;
+}
+case 'browserJobApprove':
+case 'browserJobCancel': {
+ const job=await get(env,user,'browser-job',browserDeviceId(payload.id));
+ if(!job||job.expiresAt<Date.now())fail(409,'이 브라우저 작업은 만료됐어요.');
+ if(action==='browserJobApprove'&&job.status!=='approval'||action==='browserJobCancel'&&!['approval','queued'].includes(job.status))fail(409,'이미 처리된 작업이에요.');
+ const device=await get(env,user,'browser-device',job.deviceId);
+ if(action==='browserJobApprove'&&(!device||device.revoked||!browserActive(device)||!device.recipes?.some((r:BrowserRecipe)=>r.id===job.recipeId&&r.revision===job.recipeRevision)))fail(409,'실행할 브라우저와 등록한 업무를 확인해 주세요.');
+ const updated={...job,status:action==='browserJobApprove'?'queued':'cancelled',expiresAt:Date.now()+BROWSER_WINDOW};
+ if(!await writeBrowserJob(env,user,updated,job))fail(409,'작업 상태가 이미 바뀌었어요.');
+ result.job=publicBrowserJob(updated);break;
+}
 case 'connectNaverMail': {
  if(!naverMailAvailability(env).available)fail(503,'네이버메일 연결 서버를 아직 준비 중이에요. 준비되면 이 화면에서 바로 연결할 수 있어요!');
  if(payload.allowRead!==true)fail(400,'오늘 받은 메일 수를 확인할 수 있도록 조회 권한을 허용해 주세요.');
@@ -388,6 +451,25 @@ async function chat(env: Env, user: string, payload: RecordData, emit?: ChatEmit
    if(payload.taskId){const completed=!extra.failed&&!extra.actions?.length;await activity(env,user,completed?'예약 작업 실행 완료':'예약 작업 확인 필요',input.slice(0,120),completed?'completed':'failed');}
    return response;
   };
+  const devices=(await list(env,user,'browser-device')).filter(device=>!device.revoked);
+  const matches=devices.flatMap(device=>(device.recipes as BrowserRecipe[]).filter(recipe=>matchesBrowserRecipe(recipe,input)).map(recipe=>({device,recipe})));
+  const activeMatches=matches.filter(({device})=>browserActive(device));
+  if(!attached.length&&(explicitBrowserCommand(input)||matches.length)){
+   if(!activeMatches.length)return finish(matches.length?'업무가 등록된 Chrome에서 자몽 탭을 열어 주세요. 연결이 확인되면 다시 실행할 수 있어요.':'등록된 브라우저 업무 이름을 확인해 주세요. 연결창고의 브라우저 업무에서 요청할 이름을 볼 수 있어요.');
+   if(activeMatches.length>1)return finish('같은 이름의 브라우저 업무가 여러 개예요. Chrome 확장에서 업무 이름을 각각 다르게 정해 주세요.');
+   const {device,recipe}=activeMatches[0];
+   const createdAt=now();
+   const job={id:requestId,deviceId:device.id,recipeId:recipe.id,recipeRevision:recipe.revision,name:recipe.name,effect:recipe.effect,status:recipe.effect==='write'?'approval':'queued',createdAt,expiresAt:Date.now()+(recipe.effect==='write'?600_000:BROWSER_WINDOW),revision:uid()};
+   if(!isBrowserId(requestId))fail(400,'브라우저 실행 요청 ID를 확인해 주세요.');
+   const lastJobs=await env.DB.prepare("SELECT COUNT(*) AS count FROM entities WHERE user_id = ? AND kind = 'browser-job' AND json_extract(data, '$.status') IN ('queued','running','approval') AND json_extract(data, '$.expiresAt') > ?").bind(user,Date.now()).first<{count:number}>();
+   if((lastJobs?.count||0)>=10)return finish('대기 중인 브라우저 작업이 많아요. 먼저 기존 작업을 완료하거나 취소해 주세요.');
+   const insert=await env.DB.prepare("INSERT OR IGNORE INTO entities (user_id, kind, id, data, updated_at) VALUES (?, 'browser-job', ?, ?, ?)").bind(user,job.id,JSON.stringify(job),createdAt).run();
+   if(!insert.meta.changes)fail(409,'이미 요청한 브라우저 업무예요.');
+   return finish(recipe.effect==='write'?'등록된 변경 작업이에요. 실행할 업무를 확인하고 아래에서 승인해 주세요.':'연결된 브라우저에서 업무를 실행할게요.',{browserJobId:job.id});
+  }
+  if(!attached.length&&wantsBrowserSetup(input)){
+   return finish('직접 로그인한 업무 화면은 브라우저 업무로 연결할 수 있어요. PC Chrome 실행기에서 화면과 업무를 한 번 등록한 뒤, 채팅에서 그 업무를 요청해 주세요.',{browserSetup:true});
+  }
   let connected:RecordData|undefined;
   if(service){
    const matching=(await list(env,user,'connection')).filter(item=>item.serviceId===service.id);

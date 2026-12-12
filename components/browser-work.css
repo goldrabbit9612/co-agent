@@ -1,0 +1,10 @@
+.browser-work-panel,.browser-work-job{border:1px solid var(--line,#dce4f0);border-radius:16px;padding:18px;background:var(--surface,#f8faff);color:var(--ink,#19263b)}
+.browser-work-panel{margin:20px auto;width:min(960px,calc(100% - 40px));box-sizing:border-box}
+.browser-work-panel h2,.browser-work-job strong{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.browser-work-job{margin:8px 0;max-width:520px}
+.browser-work-panel p,.browser-work-job p{font-size:.88rem;line-height:1.55}
+.browser-work-job pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.browser-work-controls{display:flex;flex-wrap:wrap;gap:8px}
+.browser-work-controls button,.browser-work-controls a,.browser-work-recipe button{background:white;border:1px solid #c8d5e8;border-radius:8px;padding:7px 11px;color:#214674;font:inherit;font-size:.84rem;text-decoration:none;cursor:pointer}
+.browser-work-recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #dce4f0;margin-top:10px;padding-top:10px}
+.browser-work-recipe small,.browser-work-job small{display:block;margin-top:4px;color:#53667e}
