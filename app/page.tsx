@@ -48,14 +48,25 @@ function openFull(v:string,section=''){setStage(v);setStageMobile(true);setSetti
  function connect(){setStage('settings');setStageMobile(true);setSettingsSection('providers');setModelOpen(false);setDrawer(false)}
  function newChat(){setProvider('auto');setModel('');setCurrent(null);setDraft('');setAttachments([]);setOptimistic(null);navigate('chat');setTimeout(()=>input.current?.focus(),50)}
  function prompt(s:string){followBottom.current=true;setProvider('auto');setModel('');setView('chat');setCurrent(null);setDraft(s);setTimeout(()=>input.current?.focus(),100)}
- async function send(override?:string,conversationOverride?:string,attachmentOverride?:string[]){
+ function startCatalogTask(text:string){
+  if(loading||sendLock.current)return;
+  navigate('chat');
+  setCurrent(null);
+  setProvider('auto');
+  setModel('');
+  setDraft(text);
+  setAttachments([]);
+  void send(text,null,[],{provider:'auto',model:''});
+ }
+ async function send(override?:string,conversationOverride?:string|null,attachmentOverride?:string[],selection={provider,model}){
+  const {provider:sendProvider,model:sendModel}=selection;
   const content=(typeof override==='string'?override:draft).trim();if(!content||sendLock.current)return;
   const service=detectService(content);
   const browserRequest=wantsBrowserSetup(content)||explicitBrowserCommand(content)||data.browserRecipes?.some((recipe:BrowserRecipe)=>matchesBrowserRecipe(recipe,content));
   if(!browserRequest&&!service&&!data.providers.some((p:any)=>p.connected)){notify('AI를 하나만 연결해 주시면 바로 도와드릴게요!');connect();return;}
-  if(!browserRequest&&!service&&provider!=='auto'&&(!model||!data.providers.some((p:any)=>p.id===provider&&p.connected))){notify('사용할 모델을 골라 주세요. 자동 선택에 맡기셔도 좋아요!');setModelOpen(true);return;}
-  const targetConversation=conversationOverride||current, ids=typeof override==='string'?(attachmentOverride||[]):[...attachments];
-  const payload={conversationId:targetConversation,provider,model,routingMode:provider==='auto'?'auto':'manual',text:content,attachmentIds:ids};
+  if(!browserRequest&&!service&&sendProvider!=='auto'&&(!sendModel||!data.providers.some((p:any)=>p.id===sendProvider&&p.connected))){notify('사용할 모델을 골라 주세요. 자동 선택에 맡기셔도 좋아요!');setModelOpen(true);return;}
+  const targetConversation=conversationOverride===undefined?current:conversationOverride, ids=typeof override==='string'?(attachmentOverride||[]):[...attachments];
+  const payload={conversationId:targetConversation,provider:sendProvider,model:sendModel,routingMode:sendProvider==='auto'?'auto':'manual',text:content,attachmentIds:ids};
   const fingerprint=JSON.stringify(payload);
   if(pendingSend.current?.fingerprint!==fingerprint)pendingSend.current={fingerprint,requestId:crypto.randomUUID()};
   streamVisible.current=0;setJustReceived(null);followBottom.current=true;sendLock.current=true;setSending(true);setDraft('');setCurrent(targetConversation);setView('chat');setOptimistic({role:'user',content,attachments:ids});setAttachments([]);setStreamText('');setStreamProgress([]);
@@ -82,7 +93,7 @@ function openFull(v:string,section=''){setStage(v);setStageMobile(true);setSetti
   const original=message.pendingTask?.text||previous?.content||'';
   setConnectionAction({...action,text:original,attachmentIds:message.pendingTask?.attachmentIds||previous?.attachments?.map((f:any)=>typeof f==='string'?f:f.id).filter(Boolean)||[],conversationId:current});
  }
- function resumeConnection(){const pending=connectionAction;setConnectionAction(null);if(pending?.text)void send(pending.text,pending.conversationId,pending.attachmentIds);}
+ function resumeConnection(){const pending=connectionAction;setConnectionAction(null);if(pending?.text)void send(pending.text,pending.conversationId??undefined,pending.attachmentIds);}
 
  async function upload(list:FileList|null){if(!list)return;for(const file of Array.from(list)){if(file.size>5*1024*1024){notify('파일은 한 개당 5MB까지 첨부할 수 있어요.');continue}try{const content=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve((r.result as string).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)});const r=await mutate('saveFile',{name:file.name,type:file.type||'application/octet-stream',size:file.size,content});const id=r.file?.id||r.id||r.record?.id;if(id)setAttachments(a=>[...a,id].slice(0,4));notify(file.name+' 파일을 보관함에 저장했어요.')}catch(e:any){notify(e.message)}}setAttachOpen(false);if(fileInput.current)fileInput.current.value=''}
  function startVoice(){const S=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;if(!S){notify('이 브라우저는 음성 입력을 지원하지 않아요. Chrome에서 이용해 주세요.');return}if(listening){recognition.current?.stop();return}const r=new S();r.lang='ko-KR';r.interimResults=false;r.continuous=false;r.onresult=(e:any)=>setDraft(d=>d+(d?' ':'')+e.results[0][0].transcript);r.onend=()=>setListening(false);r.onerror=()=>{setListening(false);notify('마이크 권한과 연결 상태를 확인해 주세요.')};recognition.current=r;try{r.start();setListening(true);setVoiceOpen(false)}catch{notify('음성 입력을 시작하지 못했어요.')}}
@@ -123,7 +134,7 @@ function openFull(v:string,section=''){setStage(v);setStageMobile(true);setSetti
    </header>
    {view==='chat'&&<button className="agent-status" onClick={()=>{navigate('tasks');setTaskTab('activity')}} aria-label={assistantName+'이 한 일 보기'}><span className="agent-status-face"><Mascot size={sending?36:30} thinking={sending}/></span><span className="agent-status-tag"><b>{assistantName}</b><small>{sending?'일하는 중':'대기 중'}</small></span></button>}
    {error&&<div className="connection-error"><span>{error}</span><button onClick={()=>reload()}>다시 시도</button><a href="/signin-with-chatgpt?return_to=/" target="_top">로그인</a></div>}
-   {view==='explore'?<CatalogPanel onPrompt={prompt}/>:view!=='chat'?<div className="agent-page">
+   {view==='explore'?<CatalogPanel onStart={startCatalogTask} disabled={loading||sending}/>:view!=='chat'?<div className="agent-page">
     {view==='contacts'&&<ContactsPage data={data} mutate={mutate} notify={notify} onFull={openFull} onPrompt={prompt}/>}
     {view==='library'&&<LibraryPage data={data} mutate={mutate} notify={notify} onFull={openFull}/>}
     {view==='settings'&&<SettingsPage data={data} mutate={mutate} notify={notify} onFull={openFull} assistantName={assistantName} isAuto={isAuto} onAuto={()=>{setProvider('auto');setModel('')}} onProvider={id=>{const p=data.providers.find((x:any)=>x.id===id);if(!p?.connected){connect();return}setProvider(id);setModel(p.model||'');setView('chat');setModelOpen(true)}}/>}

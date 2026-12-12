@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-// 카탈로그: 분야별로 COSMIC에게 맡길 업무. [시작]을 누르면 채팅 입력창에 요청이 준비된다.
+// 카탈로그: 분야별로 COSMIC에게 맡길 업무. [시작]을 누르면 새 채팅에서 요청이 바로 전송된다.
 type Task = { title: string; desc: string; tag: string; icon: string; prompt: string };
 type Category = { id: string; name: string; icon: string; tasks: Task[] };
 
@@ -49,7 +49,7 @@ export const catalog: Category[] = [
 const tabs = [{ id: 'all', name: '전체', icon: '' }, ...catalog.map(({ id, name, icon }) => ({ id, name, icon }))];
 const WINDOW = 4;
 
-export function CatalogPanel({ onPrompt }: { onPrompt: (prompt: string) => void }) {
+export function CatalogPanel({ onStart, disabled }: { onStart: (prompt: string) => void; disabled: boolean }) {
   const [cat, setCat] = useState('all');
   const [start, setStart] = useState(0);
   const max = tabs.length - WINDOW;
@@ -89,7 +89,7 @@ export function CatalogPanel({ onPrompt }: { onPrompt: (prompt: string) => void 
                   <p>{t.desc}</p>
                   <small>{t.tag}</small>
                 </div>
-                <button className="catalog-start" onClick={() => onPrompt(t.prompt)}>
+                <button className="catalog-start" disabled={disabled} onClick={() => onStart(t.prompt)}>
                   시작
                 </button>
               </article>
