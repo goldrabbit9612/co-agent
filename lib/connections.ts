@@ -49,8 +49,12 @@ async function boundedText(response: Response, max = 256000) {
 async function publicDns(endpoint: string) {
   const host = new URL(validateEndpoint(endpoint)).hostname;
   const answers = await Promise.all(['A', 'AAAA'].map(async type => {
-    const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { Accept: 'application/dns-json' }, redirect: 'error', signal: AbortSignal.timeout(5000) });
-    if (!response.ok) reject('연결 주소를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.', 502);
+    const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { Accept: 'application/dns-json' }, redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    // Check status without following redirects on older Workers runtimes.
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      reject('연결 주소의 공개 DNS를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.', 502);
+    }
     const data = JSON.parse(await boundedText(response, 20000));
     if (data.Status !== 0) reject('공개 인터넷에서 연결 주소를 찾지 못했어요.', 400);
     return (data.Answer || []).filter((a: any) => a.type === 1 || a.type === 28).map((a: any) => a.data);
