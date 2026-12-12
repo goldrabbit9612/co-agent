@@ -1,4 +1,5 @@
 'use client';
+import {ProviderMark} from '../provider-mark';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, Download, Mail, Maximize2, Phone, Plus, Search, Trash2, X } from 'lucide-react';
 import { services } from '../../lib/services';
@@ -235,7 +236,7 @@ export function SettingsPage({ data, onFull, assistantName, isAuto, onAuto, onPr
           const p = providers.find((x) => x.id === id);
           return (
             <button className="ap-ai" key={id} onClick={() => onProvider(id)}>
-              <span className={'ap-ai-badge ' + id}>{PNAME[id][0][0]}</span>
+              <span className={'ap-ai-badge ' + id}><ProviderMark provider={id}/></span>
               <span className="ap-grow"><b>{PNAME[id][0]} <em>{PNAME[id][1]}</em></b><small>{PNAME[id][2]}</small></span>
               <span className={'ap-state' + (p?.connected ? ' ok' : '')}>{p?.connected ? '연결됨' : '연결하기'}</span>
             </button>
