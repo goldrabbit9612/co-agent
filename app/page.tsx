@@ -21,7 +21,6 @@ import {ContactsPage,LibraryPage,SettingsPage,TasksPage,MemoriesPage,Connections
 import '../components/cosmic/cosmic.css';
 import {ContactsPanel,LibraryPanel,TasksPanel,SettingsPanel} from '../components/workspace-panels';
 const initial:any={profile:{name:'',assistantName:'COSMIC'},conversations:[],contacts:[],tasks:[],memories:[],files:[],naverMail:{available:false},connectorStatus:{available:false,scheduleAvailable:false},connectorJobs:[],connections:[],providers:[],usage:{requests:0,inputTokens:0,outputTokens:0},activity:[]};
-const STATUS:any={explore:'맡길 업무를 기다리는 중',contacts:'연락처 정리 중',library:'파일 정리 중',settings:'설정 살펴보는 중',tasks:'예약 작업 챙기는 중',memories:'기억 정리하는 중',connections:'연결 상태 확인 중'};
 const STAGE_VIEWS=['contacts','library','settings','tasks','memories','connections'];
 const STAGE_TITLES:any={contacts:'연락처',library:'보관함',settings:'나의 COSMIC',tasks:'예약 작업',memories:'기억 노트',connections:'연결창고'};
 const menu=[{id:'chat',name:'기본 채팅',icon:MessageCircle},{id:'explore',name:'카탈로그',icon:LayoutGrid},{id:'contacts',name:'연락처',icon:Users},{id:'library',name:'보관함',icon:Archive},{id:'settings',name:'나의 COSMIC',icon:UserRound}];
@@ -121,7 +120,7 @@ function openFull(v:string,section=''){setStage(v);setStageMobile(true);setSetti
      <button className="agent-new" aria-label="새로운 대화" title="새로운 대화 (⌘K)" onClick={newChat}><Plus size={15}/></button>
     </div>
    </header>
-   <button className="agent-status" onClick={()=>{navigate('tasks');setTaskTab('activity')}} aria-label={assistantName+'이 한 일 보기'}><span className="agent-status-face"><Mascot size={sending?36:30} thinking={sending}/></span><span className="agent-status-tag"><b>{assistantName}</b><small>{sending?'일하는 중':(STATUS[view]||'대기 중')}</small></span></button>
+   {view==='chat'&&<button className="agent-status" onClick={()=>{navigate('tasks');setTaskTab('activity')}} aria-label={assistantName+'이 한 일 보기'}><span className="agent-status-face"><Mascot size={sending?36:30} thinking={sending}/></span><span className="agent-status-tag"><b>{assistantName}</b><small>{sending?'일하는 중':'대기 중'}</small></span></button>}
    {error&&<div className="connection-error"><span>{error}</span><button onClick={()=>reload()}>다시 시도</button><a href="/signin-with-chatgpt?return_to=/" target="_top">로그인</a></div>}
    {view==='explore'?<CatalogPanel onPrompt={prompt}/>:view!=='chat'?<div className="agent-page">
     {view==='contacts'&&<ContactsPage data={data} mutate={mutate} notify={notify} onFull={openFull} onPrompt={prompt}/>}
